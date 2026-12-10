@@ -57,7 +57,7 @@ function Home() {
                     <div className="mk-actions"><Cta to="/pack">Quiero el pack</Cta><Cta to="/rutina" kind="ghost">Ver la rutina</Cta></div>
                     <ul className="mk-ticks"><li>14 días para devolver</li><li>3 años de garantía legal</li><li>Sin promesas médicas</li></ul>
                 </div>
-                <div className="mk-hero-art"><Art id="pack" /></div>
+                <div className="mk-hero-art"><Art id="hero" /></div>
             </div>
         </section>
         <Trust />
