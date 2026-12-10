@@ -7,6 +7,7 @@ import { faqs, guides, products, steps } from './data';
 import { Cta, Faq, PageHead, Trust } from './ui';
 import { Art } from './Art';
 import { legal } from './legal';
+import { CartProvider, CartButton, CartDrawer, Hero, Showcase, Masonry, Tech, Reviews, FinalCta, Shop, Producto } from './shop';
 
 // Cuando Jorge conecte Stripe, pegar aquí el Payment Link del pack y la tienda queda abierta.
 const STRIPE_PAYMENT_LINK = '';
@@ -59,14 +60,16 @@ function Header() {
         <div className="mk-wrap mk-header-in">
             <Link to="/" className="mk-logo" aria-label="Mikyra Life, inicio"><img src={logo} alt="Mikyra Life" /></Link>
             <nav className={`mk-nav${open ? ' is-open' : ''}`} aria-label="Principal" onClick={() => setOpen(false)}>
+                <NavLink to="/tienda">Tienda</NavLink>
                 <NavLink to="/pack">El pack</NavLink>
                 <NavLink to="/rutina">La rutina</NavLink>
                 <NavLink to="/guia">Guía</NavLink>
-                <NavLink to="/lampara">Lámpara roja</NavLink>
+                <NavLink to="/lampara">Luz roja</NavLink>
                 <NavLink to="/nosotros">Nosotros</NavLink>
                 <NavLink to="/contacto">Contacto</NavLink>
-                <Link to="/pack" className="mk-btn mk-btn-primary mk-nav-cta">Quiero el pack</Link>
+                <Link to="/tienda" className="mk-btn mk-btn-primary mk-nav-cta">Comprar</Link>
             </nav>
+            <CartButton />
             <button type="button" className="mk-burger" aria-label="Menú" aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /></button>
         </div>
     </header>;
@@ -74,7 +77,7 @@ function Header() {
 
 // Cinta en movimiento con lo esencial de la oferta
 function Marquee() {
-    const items = ['Gafas de noche', 'Antifaz 3D', 'Tapones de espuma', `Todo por ${PACK_PRICE}`, 'Envío a España incluido', '14 días para devolver'];
+    const items = ['Descanso total', 'Gafas Noctis', 'Gafas Rubra · lente rojo', 'Antifaz Umbra 3D', 'Tapones Silencio', `Pack completo ${PACK_PRICE}`, '14 días para devolver', '3 años de garantía'];
     const row = (key: string) => <div className="mk-marq-row" aria-hidden={key === 'b'} key={key}>
         {items.map((x, i) => <React.Fragment key={`${key}-${i}`}><span>{x}</span><i>✦</i></React.Fragment>)}
     </div>;
@@ -85,16 +88,17 @@ function Marquee() {
 function BuyBar() {
     const [show, setShow] = React.useState(false);
     const { pathname } = useLocation();
+    const own = pathname === '/' || pathname === '/tienda' || pathname.startsWith('/producto');
     React.useEffect(() => {
         const onScroll = () => setShow(window.scrollY > 720 && window.scrollY < document.body.scrollHeight - window.innerHeight - 700);
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, [pathname]);
-    return <div className={`mk-buybar${show ? ' is-on' : ''}`} aria-hidden={!show}>
+    return <div className={`mk-buybar${show && !own ? ' is-on' : ''}`} aria-hidden={!show || own}>
         <img src={packImg} alt="" />
         <div className="mk-buybar-t"><strong>Pack Mikyra Night</strong><span>{PACK_PRICE} · envío incluido</span></div>
-        <Link to="/pack" className="mk-btn mk-btn-primary">Quiero el pack</Link>
+        <Link to="/producto/pack" className="mk-btn mk-btn-primary">Ver el pack</Link>
     </div>;
 }
 
@@ -148,36 +152,11 @@ const w = (d: number) => ({ ['--d' as any]: `${d}s` });
 
 function Home() {
     return <>
-        <section className="mk-hero">
-            <div className="mk-hero-word" aria-hidden="true">noche</div>
-            <div className="mk-wrap mk-hero-in">
-                <div className="mk-hero-copy">
-                    <p className="mk-eyebrow mk-hero-eyebrow" style={w(0)}>Pack Mikyra Night · {PACK_PRICE}</p>
-                    <h1 className="mk-hero-title">
-                        <span className="mk-w" style={w(0.05)}>Apaga</span> <span className="mk-w" style={w(0.13)}>el</span> <span className="mk-w" style={w(0.21)}>día.</span><br />
-                        <em><span className="mk-w" style={w(0.42)}>Enciende</span> <span className="mk-w" style={w(0.52)}>tu</span> <span className="mk-w" style={w(0.62)}>noche.</span></em>
-                    </h1>
-                    <p className="mk-lead mk-hero-lead" style={w(0.8)}>Gafas de noche, antifaz 3D y tapones de espuma. Tres básicos que marcan el ritmo de tu noche, en un solo pack.</p>
-                    <div className="mk-actions" style={w(0.95)}><Cta to="/pack">Quiero el pack — {PACK_PRICE}</Cta><Cta to="/rutina" kind="ghost">Ver la rutina</Cta></div>
-                    <ul className="mk-ticks" style={w(1.1)}><li>14 días para devolver</li><li>3 años de garantía legal</li><li>Envío incluido</li></ul>
-                </div>
-                <div className="mk-hero-art"><Art id="hero" /><div className="mk-hero-badge"><strong>Pack Mikyra Night</strong>3 básicos para tu noche · {PACK_PRICE}</div></div>
-            </div>
-            <div className="mk-scrollcue" aria-hidden="true"><span /></div>
-        </section>
+        <Hero />
         <Marquee />
-        <section className="mk-section">
-            <div className="mk-wrap" data-reveal>
-                <p className="mk-eyebrow">El pack</p>
-                <h2>Todo lo que tu noche necesita.<br /><em>Y nada más.</em></h2>
-                <div className="mk-cards">
-                    {products.map((p, i) => <article key={p.id} className="mk-card" data-reveal style={{ ['--d' as any]: `${i * 0.14}s` }}>
-                        <Art id={p.id} /><span className="mk-tag">{p.tag}</span><h3>{p.name}</h3><p>{p.short}</p>
-                    </article>)}
-                </div>
-                <div className="mk-center"><Cta to="/pack">Descubre el pack</Cta></div>
-            </div>
-        </section>
+        <Showcase />
+        <Masonry />
+        <Tech />
         <section className="mk-section mk-alt">
             <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">Cómo funciona</p>
@@ -191,22 +170,16 @@ function Home() {
                         <span className="mk-night-h">{x.h}</span><h3>{x.t}</h3><p>{x.d}</p>
                     </div>)}
                 </div>
-                <div className="mk-center"><Cta to="/rutina" kind="ghost">Ver la rutina completa</Cta></div>
             </div>
         </section>
-        <section className="mk-band" style={{ ['--mk-band-img' as any]: `url(${bandImg})` }}>
-            <div className="mk-wrap mk-band-in" data-reveal>
-                <h2>Menos ruido. Menos luz. Más noche.</h2>
-                <Cta to="/pack">Quiero el pack — {PACK_PRICE}</Cta>
-            </div>
-        </section>
-        <BuyBox />
+        <Reviews />
         <Trust />
         <section className="mk-section mk-faq"><div className="mk-wrap mk-narrow" data-reveal>
             <p className="mk-eyebrow">Dudas rápidas</p>
             <h2>Preguntas frecuentes</h2>
             {faqs.slice(0, 5).map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
         </div></section>
+        <FinalCta />
     </>;
 }
 
@@ -393,7 +366,7 @@ function Legal({ id }: { id: string }) {
 }
 
 export function App() {
-    return <div className="mk-site">
+    return <CartProvider><div className="mk-site">
         <ScrollTop />
         <Reveal />
         <Parallax />
@@ -401,6 +374,8 @@ export function App() {
         <main>
             <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/tienda" element={<Shop />} />
+                <Route path="/producto/:id" element={<Producto />} />
                 <Route path="/pack" element={<Pack />} />
                 <Route path="/rutina" element={<Rutina />} />
                 <Route path="/lampara" element={<Lampara />} />
@@ -422,5 +397,6 @@ export function App() {
         </main>
         <Footer />
         <BuyBar />
-    </div>;
+        <CartDrawer />
+    </div></CartProvider>;
 }
