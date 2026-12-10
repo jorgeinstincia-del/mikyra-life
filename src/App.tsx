@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from '@instinct/files';
 import logo from './photos/logo.png';
+import packImg from './photos/pack.jpg';
+import bandImg from './photos/band.jpg';
 import { benefits, guides, products, steps } from './data';
 import { Cta, Faq, Launch, PageHead, Trust } from './ui';
 import { Art } from './Art';
@@ -9,6 +11,20 @@ import { legal } from './legal';
 // Cuando Jorge conecte Stripe, pegar aquí el Payment Link del pack y la tienda queda abierta.
 const STRIPE_PAYMENT_LINK = '';
 const PACK_PRICE = '39 €';
+
+function Reveal() {
+    const { pathname } = useLocation();
+    React.useEffect(() => {
+        const els = Array.from(document.querySelectorAll('[data-reveal]:not(.is-in)'));
+        if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; }
+        const io = new IntersectionObserver((es) => es.forEach((en) => {
+            if (en.isIntersecting) { (en.target as HTMLElement).classList.add('is-in'); io.unobserve(en.target); }
+        }), { threshold: 0.1 });
+        els.forEach((e) => io.observe(e));
+        return () => io.disconnect();
+    }, [pathname]);
+    return null;
+}
 
 function ScrollTop() {
     const { pathname } = useLocation();
@@ -37,8 +53,9 @@ function Header() {
 
 function BuyBox() {
     const live = !!STRIPE_PAYMENT_LINK;
-    return <section className="mk-section mk-alt"><div className="mk-wrap mk-narrow">
-        <div className="mk-buy">
+    return <section className="mk-section mk-alt"><div className="mk-wrap mk-narrow" data-reveal>
+        <div className="mk-buy" data-reveal>
+            <img src={packImg} alt="El pack Mikyra Night: caja con gafas de noche, antifaz 3D y tapones" className="mk-buy-photo" loading="lazy" />
             <p className="mk-eyebrow">Pack Mikyra Night</p>
             <p className="mk-buy-price">{PACK_PRICE}<span> IVA incluido</span></p>
             <p className="mk-muted">Gafas de noche, antifaz 3D y tapones de espuma. Envío a España incluido. Pago seguro con tarjeta (Stripe).</p>
@@ -53,7 +70,7 @@ function BuyBox() {
 function Gracias() {
     return <>
         <PageHead eyebrow="Pedido recibido" title="Gracias por tu compra" lead="Tu pack Mikyra Night está en marcha." />
-        <section className="mk-section"><div className="mk-wrap mk-narrow">
+        <section className="mk-section"><div className="mk-wrap mk-narrow" data-reveal>
             <ul className="mk-list">
                 <li>Recibirás el justante de pago de Stripe en tu email.</li>
                 <li>Preparamos el envío y te avisamos con el seguimiento.</li>
@@ -81,20 +98,20 @@ function Footer() {
 function Home() {
     return <>
         <section className="mk-hero">
-            <div className="mk-wrap mk-hero-in">
+            <div className="mk-wrap mk-hero-in" data-reveal>
                 <div>
                     <p className="mk-eyebrow">Rutina de descanso</p>
-                    <h1>La noche empieza antes de acostarte.</h1>
+                    <h1>La noche empieza <em>antes de acostarte</em>.</h1>
                     <p className="mk-lead">Tres básicos que marcan el ritmo de tu noche: gafas para la tarde, antifaz y tapones para dormir. En un solo pack.</p>
                     <div className="mk-actions"><Cta to="/pack">Quiero el pack</Cta><Cta to="/rutina" kind="ghost">Ver la rutina</Cta></div>
                     <ul className="mk-ticks"><li>14 días para devolver</li><li>3 años de garantía legal</li><li>Sin promesas médicas</li></ul>
                 </div>
-                <div className="mk-hero-art"><Art id="hero" /></div>
+                <div className="mk-hero-art"><Art id="hero" /><div className="mk-hero-badge"><strong>Pack Mikyra Night</strong>3 básicos para tu noche · 39 €</div></div>
             </div>
         </section>
         <Trust />
         <section className="mk-section">
-            <div className="mk-wrap">
+            <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">El pack</p>
                 <h2>Todo lo que tu noche necesita, y nada más</h2>
                 <div className="mk-cards">
@@ -106,7 +123,7 @@ function Home() {
             </div>
         </section>
         <section className="mk-section mk-alt">
-            <div className="mk-wrap">
+            <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">Cómo funciona</p>
                 <h2>Tres momentos, una buena noche</h2>
                 <div className="mk-steps">{steps.map((s) => <div key={s.n} className="mk-step"><span>{s.n}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}</div>
@@ -114,21 +131,21 @@ function Home() {
             </div>
         </section>
         <section className="mk-section">
-            <div className="mk-wrap">
+            <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">Por qué Mikyra Life</p>
                 <h2>Pocas cosas, bien elegidas</h2>
                 <div className="mk-benefits">{benefits.map((b) => <div key={b.t}><h3>{b.t}</h3><p>{b.d}</p></div>)}</div>
             </div>
         </section>
-        <section className="mk-band">
-            <div className="mk-wrap mk-band-in">
+        <section className="mk-band" style={{ ['--mk-band-img' as any]: `url(${bandImg})` }}>
+            <div className="mk-wrap mk-band-in" data-reveal>
                 <h2>Menos ruido, menos luz, más calma.</h2>
                 <p>Dormir bien es un hábito. Mikyra Life te da las herramientas para repetirlo cada noche.</p>
                 <Cta to="/nosotros">Nuestra historia</Cta>
             </div>
         </section>
         <section className="mk-section">
-            <div className="mk-wrap mk-split">
+            <div className="mk-wrap mk-split" data-reveal>
                 <div><p className="mk-eyebrow">Nuestra promesa</p><h2>Honestos con lo que hacemos</h2>
                     <ul className="mk-list">
                         <li>Productos de descanso, no sanitarios. No curamos nada.</li>
@@ -140,14 +157,14 @@ function Home() {
             </div>
         </section>
         <section className="mk-section mk-alt">
-            <div className="mk-wrap">
+            <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">Guía de descanso</p>
                 <h2>Ideas sencillas para tus noches</h2>
                 <div className="mk-cards">{guides.map((g) => <Link key={g.slug} to={`/guia/${g.slug}`} className="mk-card mk-guide"><span className="mk-tag">{g.min} min de lectura</span><h3>{g.t}</h3><p>{g.d}</p><span className="mk-more">Leer →</span></Link>)}</div>
             </div>
         </section>
         <section className="mk-section">
-            <div className="mk-wrap">
+            <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">Compra con tranquilidad</p>
                 <h2>Garantías y envíos</h2>
                 <div className="mk-cards">
@@ -158,7 +175,7 @@ function Home() {
             </div>
         </section>
         <section className="mk-section mk-split-sec">
-            <div className="mk-wrap mk-split">
+            <div className="mk-wrap mk-split" data-reveal>
                 <div><p className="mk-eyebrow">Próximamente</p><h2>Una lámpara roja para la hora de leer</h2><p>Estamos preparando una lámpara de luz roja y cálida para tu mesilla. La lanzaremos cuando tenga toda su documentación de conformidad europea lista.</p><Cta to="/lampara" kind="ghost">Saber más</Cta></div>
                 <div className="mk-soft"><Art id="lampara" /></div>
             </div>
@@ -171,14 +188,14 @@ function Home() {
 function Pack() {
     return <>
         <PageHead eyebrow="El pack" title="Tu rutina de noche, en una caja" lead="Gafas de noche, antifaz 3D y tapones de espuma. Lo justo para empezar bien." />
-        <section className="mk-section"><div className="mk-wrap mk-rows">
+        <section className="mk-section"><div className="mk-wrap mk-rows" data-reveal>
             {products.map((p, i) => <article key={p.id} className={`mk-row${i % 2 ? ' is-rev' : ''}`}>
                 <div className="mk-soft"><Art id={p.id} /></div>
                 <div><span className="mk-tag">{p.tag}</span><h2>{p.name}</h2><p>{p.long}</p>
                     <ul className="mk-list">{p.points.map((x: string) => <li key={x}>{x}</li>)}</ul></div>
             </article>)}
         </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap">
+        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Qué incluye el pack</h2>
             <div className="mk-incl">
                 {products.map((p, i) => <div key={p.id}><span>{String(i + 1).padStart(2, '0')}</span><strong>{p.name}</strong><em>{p.tag}</em></div>)}
@@ -187,7 +204,7 @@ function Pack() {
             <p className="mk-muted">Contenido definitivo, materiales y medidas se publicarán en la ficha cuando abra la tienda.</p>
         </div></section>
         <BuyBox />
-        <section className="mk-section"><div className="mk-wrap">
+        <section className="mk-section"><div className="mk-wrap" data-reveal>
             <h2>Para quién es</h2>
             <div className="mk-benefits">{[
                 { t: 'Si trabajas con pantallas', d: 'Y te cuesta desconectar al final del día.' },
@@ -197,7 +214,7 @@ function Pack() {
             ].map((b) => <div key={b.t}><h3>{b.t}</h3><p>{b.d}</p></div>)}</div>
         </div></section>
         <Launch />
-        <section className="mk-section"><div className="mk-wrap mk-narrow">
+        <section className="mk-section"><div className="mk-wrap mk-narrow" data-reveal>
             <h2>Antes de comprar</h2>
             <ul className="mk-list">
                 <li>14 días naturales para desistir, sin explicaciones. <Link to="/desistimiento">Ver condiciones</Link></li>
@@ -213,10 +230,10 @@ function Pack() {
 function Rutina() {
     return <>
         <PageHead eyebrow="La rutina" title="Tres momentos, una buena noche" lead="Una rutina sencilla que puedes repetir cada día." />
-        <section className="mk-section"><div className="mk-wrap mk-steps">
+        <section className="mk-section"><div className="mk-wrap mk-steps" data-reveal>
             {steps.map((s) => <div key={s.n} className="mk-step"><span>{s.n}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}
         </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap">
+        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Una noche, hora a hora</h2>
             <div className="mk-timeline">{[
                 { h: '−90 min', t: 'Baja las luces', d: 'Luz cálida en casa y tareas de mañana anotadas.' },
@@ -226,7 +243,7 @@ function Rutina() {
             ].map((x) => <div key={x.h}><span>{x.h}</span><h3>{x.t}</h3><p>{x.d}</p></div>)}</div>
             <p className="mk-muted">Es un ejemplo para adaptar a ti, no una pauta médica.</p>
         </div></section>
-        <section className="mk-section"><div className="mk-wrap mk-narrow">
+        <section className="mk-section"><div className="mk-wrap mk-narrow" data-reveal>
             <h2>Pequeños hábitos que ayudan</h2>
             <ul className="mk-list">
                 <li>Acuéstate y levántate a horas parecidas.</li>
@@ -237,7 +254,7 @@ function Rutina() {
             </ul>
             <p className="mk-muted">Consejos generales de bienestar. Si duermes mal de forma continuada, habla con un profesional sanitario.</p>
         </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap">
+        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Sigue leyendo</h2>
             <div className="mk-cards">{guides.map((g) => <Link key={g.slug} to={`/guia/${g.slug}`} className="mk-card mk-guide"><span className="mk-tag">{g.min} min de lectura</span><h3>{g.t}</h3><p>{g.d}</p><span className="mk-more">Leer →</span></Link>)}</div>
             <div className="mk-center"><Cta to="/pack">Quiero el pack</Cta></div>
@@ -248,7 +265,7 @@ function Rutina() {
 function Guia() {
     return <>
         <PageHead eyebrow="Guía de descanso" title="Ideas sencillas para dormir mejor cada noche" lead="Consejos generales de bienestar, escritos sin tecnicismos." />
-        <section className="mk-section"><div className="mk-wrap">
+        <section className="mk-section"><div className="mk-wrap" data-reveal>
             <div className="mk-cards">{guides.map((g) => <Link key={g.slug} to={`/guia/${g.slug}`} className="mk-card mk-guide"><span className="mk-tag">{g.min} min de lectura</span><h3>{g.t}</h3><p>{g.d}</p><span className="mk-more">Leer →</span></Link>)}</div>
             <p className="mk-muted mk-center">Contenido informativo. No sustituye el consejo de un profesional sanitario.</p>
         </div></section>
@@ -271,7 +288,7 @@ function Articulo({ slug }: { slug: string }) {
 function Lampara() {
     return <>
         <PageHead eyebrow="Próximamente" title="Lámpara de luz roja" lead="Una luz cálida y tenue para el final del día." />
-        <section className="mk-section"><div className="mk-wrap mk-split">
+        <section className="mk-section"><div className="mk-wrap mk-split" data-reveal>
             <div className="mk-soft"><Art id="lampara" /></div>
             <div>
                 <h2>Todavía no está a la venta</h2>
@@ -280,7 +297,7 @@ function Lampara() {
                 <Cta to="/pack">Ver el pack</Cta>
             </div>
         </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap">
+        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Qué tiene que cumplir antes de salir</h2>
             <div className="mk-benefits">{[
                 { t: 'Marcado CE', d: 'Lo coloca el fabricante para indicar que cumple la normativa europea aplicable.' },
@@ -295,7 +312,7 @@ function Lampara() {
 function Nosotros() {
     return <>
         <PageHead eyebrow="Nosotros" title="Descansar bien no debería ser complicado" lead="Mikyra Life nace para simplificar la noche." />
-        <section className="mk-section"><div className="mk-wrap mk-narrow">
+        <section className="mk-section"><div className="mk-wrap mk-narrow" data-reveal>
             <h2>Nuestra historia</h2>
             <p>Mikyra Life empezó con una idea simple: la mayoría de las noches se mejoran con pequeños gestos repetidos, no con soluciones complicadas. Un poco menos de luz, un poco menos de ruido y un ritual que se repite.</p>
             <p>Por eso elegimos pocos productos, los que de verdad se usan cada noche, y los reunimos en una rutina fácil de seguir.</p>
@@ -307,7 +324,7 @@ function Nosotros() {
                 <li>Sin reseñas inventadas. Cuando tengamos opiniones reales de clientes, las publicaremos tal cual.</li>
             </ul>
         </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap">
+        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Nuestros valores</h2>
             <div className="mk-benefits">{[
                 { t: 'Sencillez', d: 'Pocas cosas, bien pensadas.' },
@@ -356,6 +373,7 @@ function Legal({ id }: { id: string }) {
 export function App() {
     return <div className="mk-site">
         <ScrollTop />
+        <Reveal />
         <Header />
         <main>
             <Routes>

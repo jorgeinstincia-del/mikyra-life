@@ -5,6 +5,7 @@ import tapones from './photos/tapones.jpg';
 import lampara from './photos/lampara.jpg';
 import hero from './photos/hero.jpg';
 import band from './photos/band.jpg';
+import pack from './photos/pack.jpg';
 
 const photos: Record<string, { src: string; alt: string }> = {
     gafas: { src: gafas, alt: 'Persona con gafas usando el portátil por la noche' },
@@ -13,6 +14,7 @@ const photos: Record<string, { src: string; alt: string }> = {
     lampara: { src: lampara, alt: 'Lámpara cálida encendida en una mesilla de noche' },
     hero: { src: hero, alt: 'Mujer durmiendo plácidamente con antifaz' },
     band: { src: band, alt: 'Persona descansando en la cama' },
+    pack: { src: pack, alt: 'Caja del pack Mikyra Night con gafas, antifaz y tapones' },
 };
 
 const S = { fill: 'none', stroke: '#1a1416', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
