@@ -96,9 +96,9 @@ body { background: #0b0a0c; }
 
 /* banda a todo ancho con zoom lento (Ken Burns) */
 .mk-band { position: relative; overflow: hidden; padding: 104px 0; text-align: center; background: #0d090c; }
-.mk-band::before { content: ""; position: absolute; inset: -6%; background: var(--mk-band-img, none) center/cover no-repeat; opacity: .3; animation: mk-kenburns 22s ease-in-out infinite alternate; }
+.mk-band::before { content: ""; position: absolute; inset: -6%; background: var(--mk-band-img, none) center/cover no-repeat; opacity: .42; animation: mk-kenburns 22s ease-in-out infinite alternate; }
 @keyframes mk-kenburns { from { transform: scale(1) translate(0,0); } to { transform: scale(1.12) translate(-1.5%, 1.5%); } }
-.mk-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,12,.88), rgba(11,10,12,.55) 50%, rgba(11,10,12,.88)); }
+.mk-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,12,.82), rgba(11,10,12,.48) 50%, rgba(11,10,12,.82)); }
 .mk-band .mk-band-in { max-width: 700px; position: relative; z-index: 1; }
 .mk-band h2 { color: #fff; }
 .mk-band p { color: #dccdd1; }
