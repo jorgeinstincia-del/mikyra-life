@@ -1,17 +1,12 @@
 import React from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from '@instinct/files';
 import logo from './photos/logo-cut.png';
-import packImg from './photos/pack.jpg';
-import bandImg from './photos/band.jpg';
-import { faqs, guides, products, steps } from './data';
-import { Cta, Faq, PageHead, Trust } from './ui';
-import { Art } from './Art';
+import { guides, steps } from './data';
+import { Cta, Faq, PageHead } from './ui';
 import { legal } from './legal';
-import { CartProvider, CartButton, CartDrawer, Hero, Showcase, Masonry, Tech, Reviews, FinalCta, Shop, Producto } from './shop';
-
-// Cuando Jorge conecte Stripe, pegar aquí el Payment Link del pack y la tienda queda abierta.
-const STRIPE_PAYMENT_LINK = '';
-const PACK_PRICE = '39 €';
+import { CartProvider, CartButton, CartDrawer, Configurator, Shop, Producto } from './shop';
+import { EditorialHome } from './editorial';
+import { byId } from './catalog';
 
 function Reveal() {
     const { pathname } = useLocation();
@@ -33,41 +28,18 @@ function ScrollTop() {
     return null;
 }
 
-// Parallax sutil en la foto del hero (se mueve más lento que el scroll)
-function Parallax() {
-    const { pathname } = useLocation();
-    React.useEffect(() => {
-        const el = document.querySelector('.mk-hero-art') as HTMLElement | null;
-        if (!el) return;
-        let raf = 0;
-        const onScroll = () => {
-            cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(() => {
-                const y = Math.min(window.scrollY, 800);
-                el.style.transform = `translateY(${y * 0.12}px)`;
-            });
-        };
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-    }, [pathname]);
-    return null;
-}
-
 function Header() {
     const [open, setOpen] = React.useState(false);
     return <header className="mk-header">
         <div className="mk-wrap mk-header-in">
             <Link to="/" className="mk-logo" aria-label="Mikyra Life, inicio"><img src={logo} alt="Mikyra Life" /></Link>
             <nav className={`mk-nav${open ? ' is-open' : ''}`} aria-label="Principal" onClick={() => setOpen(false)}>
-                <NavLink to="/tienda">Tienda</NavLink>
-                <NavLink to="/pack">El pack</NavLink>
+                <NavLink to="/tienda">Colección</NavLink>
+                <NavLink to="/lampara">Luz roja</NavLink>
                 <NavLink to="/rutina">La rutina</NavLink>
                 <NavLink to="/guia">Guía</NavLink>
-                <NavLink to="/lampara">Luz roja</NavLink>
-                <NavLink to="/nosotros">Nosotros</NavLink>
                 <NavLink to="/contacto">Contacto</NavLink>
-                <Link to="/tienda" className="mk-btn mk-btn-primary mk-nav-cta">Comprar</Link>
+                <Link to="/tienda" className="mk-btn mk-btn-primary mk-nav-cta">Ver catálogo</Link>
             </nav>
             <CartButton />
             <button type="button" className="mk-burger" aria-label="Menú" aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /></button>
@@ -75,60 +47,8 @@ function Header() {
     </header>;
 }
 
-// Cinta en movimiento con lo esencial de la oferta
-function Marquee() {
-    const items = ['Descanso total', 'Gafas Noctis', 'Gafas Rubra · lente rojo', 'Antifaz Umbra 3D', 'Tapones Silencio', `Pack completo ${PACK_PRICE}`, '14 días para devolver', '3 años de garantía'];
-    const row = (key: string) => <div className="mk-marq-row" aria-hidden={key === 'b'} key={key}>
-        {items.map((x, i) => <React.Fragment key={`${key}-${i}`}><span>{x}</span><i>✦</i></React.Fragment>)}
-    </div>;
-    return <div className="mk-marq" aria-label="Lo esencial del pack">{[row('a'), row('b')]}</div>;
-}
-
-// Barra de compra fija que aparece al hacer scroll
-function BuyBar() {
-    const [show, setShow] = React.useState(false);
-    const { pathname } = useLocation();
-    const own = pathname === '/' || pathname === '/tienda' || pathname.startsWith('/producto');
-    React.useEffect(() => {
-        const onScroll = () => setShow(window.scrollY > 720 && window.scrollY < document.body.scrollHeight - window.innerHeight - 700);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, [pathname]);
-    return <div className={`mk-buybar${show && !own ? ' is-on' : ''}`} aria-hidden={!show || own}>
-        <img src={packImg} alt="" />
-        <div className="mk-buybar-t"><strong>Pack Mikyra Night</strong><span>{PACK_PRICE} · envío incluido</span></div>
-        <Link to="/producto/pack" className="mk-btn mk-btn-primary">Ver el pack</Link>
-    </div>;
-}
-
-function BuyBox() {
-    const live = !!STRIPE_PAYMENT_LINK;
-    return <section className="mk-section mk-alt" id="comprar"><div className="mk-wrap mk-narrow" data-reveal>
-        <div className="mk-buy" data-reveal>
-            <img src={packImg} alt="El pack Mikyra Night: caja con gafas de noche, antifaz 3D y tapones" className="mk-buy-photo" loading="lazy" />
-            <p className="mk-eyebrow">Pack Mikyra Night</p>
-            <p className="mk-buy-price">{PACK_PRICE}<span> IVA y envío incluidos</span></p>
-            <p className="mk-muted">Gafas de noche, antifaz 3D y tapones de espuma. Pago seguro con tarjeta (Stripe).</p>
-            {live
-                ? <a className="mk-btn mk-btn-primary" href={STRIPE_PAYMENT_LINK} target="_blank" rel="noopener">Comprar el pack — {PACK_PRICE}</a>
-                : <button type="button" className="mk-btn mk-btn-primary" disabled>Comprar el pack — {PACK_PRICE} (apertura en breve)</button>}
-            <p className="mk-muted mk-buy-note">14 días para desistir · 3 años de garantía legal · Sin promesas médicas</p>
-        </div>
-    </div></section>;
-}
-
 function Gracias() {
-    return <>
-        <PageHead eyebrow="Pedido recibido" title="Gracias por tu compra" lead="Tu pack Mikyra Night está en marcha." />
-        <section className="mk-section"><div className="mk-wrap mk-narrow" data-reveal>
-            <ul className="mk-list">
-                <li>Recibirás el justificante de pago de Stripe en tu email.</li>
-                <li>Preparamos el envío y te avisamos con el seguimiento.</li>
-                <li>¿Dudas con tu pedido? Escríbenos desde <Link to="/contacto">contacto</Link>.</li>
-            </ul>
-        </div></section>
-    </>;
+    return <><PageHead eyebrow="Estado de la tienda" title="No se ha hecho ningún pedido" lead="La tienda está en preparación y todavía no acepta compras." /><div className="mk-wrap mk-section"><Cta to="/tienda">Explorar el catálogo</Cta></div></>;
 }
 
 function Footer() {
@@ -136,92 +56,19 @@ function Footer() {
         <div className="mk-wrap mk-foot-grid">
             <div>
                 <img src={logo} alt="Mikyra Life" className="mk-foot-logo" />
-                <p className="mk-muted">Rutinas de noche para descansar mejor. Diseñado para el día a día, sin promesas médicas.</p>
+                <p className="mk-muted">Gafas de noche, luz roja ambiental y pequeños gestos para el final del día. Colección en preparación.</p>
             </div>
-            <div><h4>Tienda</h4><Link to="/pack">El pack</Link><Link to="/rutina">La rutina</Link><Link to="/lampara">Lámpara roja</Link><Link to="/guia">Guía de descanso</Link></div>
+            <div><h4>Colección</h4><Link to="/pack">El pack</Link><Link to="/rutina">La rutina</Link><Link to="/lampara">Lámpara roja</Link><Link to="/guia">Guía de descanso</Link></div>
             <div><h4>Ayuda</h4><Link to="/envios">Envíos y devoluciones</Link><Link to="/desistimiento">Desistimiento</Link><Link to="/garantia">Garantía legal</Link><Link to="/contacto">Contacto</Link></div>
             <div><h4>Legal</h4><Link to="/aviso">Aviso legal</Link><Link to="/privacidad">Privacidad y cookies</Link><Link to="/terminos">Condiciones de compra</Link></div>
         </div>
-        <div className="mk-wrap mk-foot-base">© 2026 Mikyra Life.{STRIPE_PAYMENT_LINK ? '' : ' Vista previa: la compra aún no está activa.'}</div>
+        <div className="mk-wrap mk-foot-base">© 2026 Mikyra Life. · Catálogo conceptual. Venta no disponible.</div>
     </footer>;
 }
 
-// ---- portada: poco texto, mucho impacto ----
-
-const w = (d: number) => ({ ['--d' as any]: `${d}s` });
-
-function Home() {
-    return <>
-        <Hero />
-        <Marquee />
-        <Showcase />
-        <Masonry />
-        <Tech />
-        <section className="mk-section mk-alt">
-            <div className="mk-wrap" data-reveal>
-                <p className="mk-eyebrow">Cómo funciona</p>
-                <h2>Tu noche, en tres gestos</h2>
-                <div className="mk-nightline">
-                    {[
-                        { h: '21:00', t: 'Gafas puestas', d: steps[0].d },
-                        { h: '23:30', t: 'Luz baja, móvil lejos', d: steps[1].d },
-                        { h: '00:00', t: 'Antifaz y tapones', d: steps[2].d },
-                    ].map((x, i) => <div key={x.h} className="mk-night" data-reveal style={{ ['--d' as any]: `${i * 0.16}s` }}>
-                        <span className="mk-night-h">{x.h}</span><h3>{x.t}</h3><p>{x.d}</p>
-                    </div>)}
-                </div>
-            </div>
-        </section>
-        <Reviews />
-        <Trust />
-        <section className="mk-section mk-faq"><div className="mk-wrap mk-narrow" data-reveal>
-            <p className="mk-eyebrow">Dudas rápidas</p>
-            <h2>Preguntas frecuentes</h2>
-            {faqs.slice(0, 5).map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
-        </div></section>
-        <FinalCta />
-    </>;
-}
-
 function Pack() {
-    return <>
-        <PageHead eyebrow={`El pack · ${PACK_PRICE}`} title="Tu rutina de noche, en una caja" lead="Gafas de noche, antifaz 3D y tapones de espuma. Lo justo para empezar bien." />
-        <section className="mk-section"><div className="mk-wrap mk-rows" data-reveal>
-            {products.map((p, i) => <article key={p.id} className={`mk-row${i % 2 ? ' is-rev' : ''}`}>
-                <div className="mk-soft"><Art id={p.id} /></div>
-                <div><span className="mk-tag">{p.tag}</span><h2>{p.name}</h2><p>{p.long}</p>
-                    <ul className="mk-list">{p.points.map((x: string) => <li key={x}>{x}</li>)}</ul></div>
-            </article>)}
-        </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
-            <h2>Qué incluye el pack</h2>
-            <div className="mk-incl">
-                {products.map((p, i) => <div key={p.id} data-reveal style={{ ['--d' as any]: `${i * 0.1}s` }}><span>{String(i + 1).padStart(2, '0')}</span><strong>{p.name}</strong><em>{p.tag}</em></div>)}
-                <div data-reveal style={{ ['--d' as any]: '0.3s' }}><span>04</span><strong>Caja Mikyra Life</strong><em>Para regalar o regalarte</em></div>
-            </div>
-            <p className="mk-muted">Contenido definitivo, materiales y medidas se publicarán en la ficha cuando abra la tienda.</p>
-        </div></section>
-        <BuyBox />
-        <section className="mk-section"><div className="mk-wrap" data-reveal>
-            <h2>Para quién es</h2>
-            <div className="mk-benefits">{[
-                { t: 'Si trabajas con pantallas', d: 'Y te cuesta desconectar al final del día.' },
-                { t: 'Si viajas', d: 'Hoteles, trenes y aviones: tu rutina cabe en el bolso.' },
-                { t: 'Si duermes con ruido o luz', d: 'Calle, pareja, turnos distintos o amaneceres tempranos.' },
-                { t: 'Si buscas un regalo útil', d: 'Un detalle sencillo para alguien que lo merece.' },
-            ].map((b) => <div key={b.t}><h3>{b.t}</h3><p>{b.d}</p></div>)}</div>
-        </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap mk-narrow" data-reveal>
-            <h2>Antes de comprar</h2>
-            <ul className="mk-list">
-                <li>14 días naturales para desistir, sin explicaciones. <Link to="/desistimiento">Ver condiciones</Link></li>
-                <li>3 años de garantía legal desde la entrega. <Link to="/garantia">Ver garantía</Link></li>
-                <li>Los tapones, una vez abiertos, no se pueden devolver por higiene.</li>
-                <li>Son productos de descanso, no sanitarios.</li>
-            </ul>
-        </div></section>
-        <Faq />
-    </>;
+    const item=byId('pack')!;
+    return <><PageHead eyebrow="Colección / Idea de pack" title="Tres ideas, una caja" lead="Exploramos reunir gafas, antifaz y tapones en un solo pack. Aún no está disponible para compra." /><section className="mk-editor-lab"><div className="mk-editor-shell mk-editor-section mk-editor-product"><Configurator item={item} big/></div></section><Faq/></>;
 }
 
 function Rutina() {
@@ -234,7 +81,7 @@ function Rutina() {
             <h2>Una noche, hora a hora</h2>
             <div className="mk-timeline">{[
                 { h: '−90 min', t: 'Baja las luces', d: 'Luz cálida en casa y tareas de mañana anotadas.' },
-                { h: '−60 min', t: 'Gafas de noche', d: 'Si sigues con pantallas, póntelas y baja el brillo.' },
+                { h: '−60 min', t: 'Baja el brillo', d: 'Si sigues con pantallas, prueba a bajar el brillo.' },
                 { h: '−30 min', t: 'Desconecta', d: 'Ducha tibia, lectura en papel o música tranquila.' },
                 { h: '0 min', t: 'A la cama', d: 'Móvil lejos, antifaz y tapones, respiración lenta.' },
             ].map((x) => <div key={x.h}><span>{x.h}</span><h3>{x.t}</h3><p>{x.d}</p></div>)}</div>
@@ -254,7 +101,7 @@ function Rutina() {
         <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Sigue leyendo</h2>
             <div className="mk-cards">{guides.map((g) => <Link key={g.slug} to={`/guia/${g.slug}`} className="mk-card mk-guide"><span className="mk-tag">{g.min} min de lectura</span><h3>{g.t}</h3><p>{g.d}</p><span className="mk-more">Leer →</span></Link>)}</div>
-            <div className="mk-center"><Cta to="/pack">Quiero el pack</Cta></div>
+            <div className="mk-center"><Cta to="/pack">Ver la idea de pack</Cta></div>
         </div></section>
     </>;
 }
@@ -282,86 +129,24 @@ function Articulo({ slug }: { slug: string }) {
 }
 
 function Lampara() {
-    return <>
-        <PageHead eyebrow="Próximamente" title="Lámpara de luz roja" lead="Una luz cálida y tenue para el final del día." />
-        <section className="mk-section"><div className="mk-wrap mk-split" data-reveal>
-            <div className="mk-soft"><Art id="lampara" /></div>
-            <div>
-                <h2>Todavía no está a la venta</h2>
-                <p>Solo la lanzaremos cuando tengamos la declaración de conformidad UE y el marcado CE del fabricante. Es un requisito para vender aparatos eléctricos en Europa y no vamos a saltárnoslo.</p>
-                <p className="mk-muted">Mientras tanto, empieza por el pack.</p>
-                <Cta to="/pack">Ver el pack</Cta>
-            </div>
-        </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
-            <h2>Qué tiene que cumplir antes de salir</h2>
-            <div className="mk-benefits">{[
-                { t: 'Marcado CE', d: 'Lo coloca el fabricante para indicar que cumple la normativa europea aplicable.' },
-                { t: 'Declaración de conformidad UE', d: 'La pedimos al proveedor y la revisamos antes de vender.' },
-                { t: 'Instrucciones en español', d: 'Con las indicaciones de uso y seguridad del producto.' },
-            ].map((b) => <div key={b.t}><h3>{b.t}</h3><p>{b.d}</p></div>)}</div>
-        </div></section>
-    </>;
+    return <><PageHead eyebrow="Colección / Brasa" title="Luz roja para la mesilla" lead="Un concepto para imaginar el ambiente al final del día. La lámpara no está a la venta." />
+    <section className="mk-editor-lab"><div className="mk-editor-shell mk-editor-section mk-editor-product"><Configurator item={byId('brasa')!} big /></div></section>
+    <section className="mk-editor-paper"><div className="mk-editor-shell mk-editor-section"><p className="mk-editor-kicker">Antes de abrir</p><h2>Falta confirmar el modelo.</h2><p>Antes de ofrecer una lámpara tenemos que identificar el modelo y revisar su documentación, el marcado CE aplicable y las instrucciones de uso.</p><Link className="mk-editor-text" to="/tienda">Ver la colección ↗</Link></div></section></>;
 }
 
 function Nosotros() {
-    return <>
-        <PageHead eyebrow="Nosotros" title="Descansar bien no debería ser complicado" lead="Mikyra Life nace para simplificar la noche." />
-        <section className="mk-section"><div className="mk-wrap mk-narrow" data-reveal>
-            <h2>Nuestra historia</h2>
-            <p>Mikyra Life empezó con una idea simple: la mayoría de las noches se mejoran con pequeños gestos repetidos, no con soluciones complicadas. Un poco menos de luz, un poco menos de ruido y un ritual que se repite.</p>
-            <p>Por eso elegimos pocos productos, los que de verdad se usan cada noche, y los reunimos en una rutina fácil de seguir.</p>
-            <h2>Lo que prometemos</h2>
-            <ul className="mk-list">
-                <li>Nada de curas milagrosas. Productos de descanso, descritos tal cual son.</li>
-                <li>Condiciones claras: 14 días para devolver y 3 años de garantía legal.</li>
-                <li>Solo vendemos lo que cumple la normativa europea.</li>
-                <li>Sin reseñas inventadas. Cuando tengamos opiniones reales de clientes, las publicaremos tal cual.</li>
-            </ul>
-        </div></section>
-        <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
-            <h2>Nuestros valores</h2>
-            <div className="mk-benefits">{[
-                { t: 'Sencillez', d: 'Pocas cosas, bien pensadas.' },
-                { t: 'Honestidad', d: 'Decimos lo que hace cada producto y lo que no.' },
-                { t: 'Cuidado', d: 'Por tu descanso y por cumplir la ley.' },
-            ].map((b) => <div key={b.t}><h3>{b.t}</h3><p>{b.d}</p></div>)}</div>
-            <div className="mk-center"><Cta to="/pack">Conoce el pack</Cta></div>
-        </div></section>
-    </>;
+    return <><PageHead eyebrow="La marca" title="Una colección para otra hora" lead="Mikyra Life parte de una idea: dedicarle tiempo al momento en que acaba el día." />
+    <section className="mk-editor-paper"><div className="mk-editor-shell mk-editor-section"><h2>Empezamos por la noche.</h2><p>Estamos preparando una colección pequeña: gafas de noche, luz roja ambiental, antifaces y tapones. No hay venta activa. Las fotos del catálogo son imágenes de concepto.</p><Link className="mk-editor-text" to="/rutina">Ver el ritual ↗</Link></div></section></>;
 }
-
 function Contacto() {
-    return <>
-        <PageHead eyebrow="Contacto" title="Hablemos" lead="Dudas sobre el pack, un pedido o la apertura de la tienda." />
-        <section className="mk-section"><div className="mk-wrap mk-contact">
-            <div>
-                <h2>Escríbenos</h2>
-                <div className="mk-info"><strong>Email</strong><span>[Pendiente: email de contacto]</span></div>
-                <div className="mk-info"><strong>Horario de atención</strong><span>[Pendiente: horario]</span></div>
-                <div className="mk-info"><strong>Titular</strong><span>[Pendiente: nombre o razón social y NIF]</span></div>
-                <p className="mk-muted">Respondemos por orden de llegada. Para garantías y devoluciones, indica siempre tu número de pedido.</p>
-                <p><Link to="/desistimiento">Desistimiento</Link> · <Link to="/garantia">Garantía</Link> · <Link to="/envios">Envíos</Link></p>
-            </div>
-            <div className="mk-form" aria-disabled="true">
-                <h3>Formulario de contacto</h3>
-                <label>Nombre<input type="text" disabled /></label>
-                <label>Email<input type="email" disabled /></label>
-                <label>Motivo<select disabled><option>Consulta sobre el pack</option><option>Un pedido</option><option>Garantía o devolución</option></select></label>
-                <label>Mensaje<textarea rows={4} disabled /></label>
-                <button type="button" className="mk-btn mk-btn-primary" disabled>Enviar</button>
-                <p className="mk-fine">El formulario se activará al abrir la tienda. Hasta entonces, usa el email de contacto cuando esté disponible.</p>
-            </div>
-        </div></section>
-        <Faq />
-    </>;
+    return <><PageHead eyebrow="Contacto" title="El canal de contacto está en preparación" lead="Todavía no aceptamos pedidos ni recogemos datos desde esta web." /><Faq/></>;
 }
 
 function Legal({ id }: { id: string }) {
     const l = legal[id];
     return <>
-        <PageHead eyebrow="Información legal" title={l.title} lead={l.intro} />
-        <section className="mk-section"><div className="mk-wrap mk-narrow mk-prose">{l.body}</div></section>
+        <PageHead eyebrow="Borrador · tienda sin abrir" title={l.title} lead={l.intro} />
+        <section className="mk-section"><div className="mk-wrap mk-narrow mk-prose"><p>Texto en preparación. Esta web aún no acepta pedidos.</p>{l.body}</div></section>
     </>;
 }
 
@@ -369,11 +154,10 @@ export function App() {
     return <CartProvider><div className="mk-site">
         <ScrollTop />
         <Reveal />
-        <Parallax />
         <Header />
         <main>
             <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<EditorialHome />} />
                 <Route path="/tienda" element={<Shop />} />
                 <Route path="/producto/:id" element={<Producto />} />
                 <Route path="/pack" element={<Pack />} />
@@ -392,11 +176,10 @@ export function App() {
                 <Route path="/aviso" element={<Legal id="aviso" />} />
                 <Route path="/privacidad" element={<Legal id="privacidad" />} />
                 <Route path="/terminos" element={<Legal id="terminos" />} />
-                <Route path="*" element={<Home />} />
+                <Route path="*" element={<EditorialHome />} />
             </Routes>
         </main>
         <Footer />
-        <BuyBar />
         <CartDrawer />
     </div></CartProvider>;
 }
