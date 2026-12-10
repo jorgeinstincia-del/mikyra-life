@@ -200,3 +200,8 @@ body { background: #faf6f2; }
   .mk-trust-grid > div { border-left: 0; padding-left: 0; }
   .mk-actions .mk-btn { width: 100%; }
 }
+.mk-buy { background: #fff; border-radius: 18px; padding: 2.2rem; box-shadow: 0 18px 50px rgba(40, 16, 40, .10); text-align: center; }
+.mk-buy-price { font-family: Fraunces, serif; font-size: 3rem; margin: .4rem 0; }
+.mk-buy-price span { font-size: 1rem; font-family: Inter, sans-serif; color: #6b5b6b; }
+.mk-buy .mk-btn[disabled] { opacity: .55; cursor: not-allowed; }
+.mk-buy-note { font-size: .85rem; margin-top: 1rem; }

@@ -6,6 +6,10 @@ import { Cta, Faq, Launch, PageHead, Trust } from './ui';
 import { Art } from './Art';
 import { legal } from './legal';
 
+// Cuando Jorge conecte Stripe, pegar aquí el Payment Link del pack y la tienda queda abierta.
+const STRIPE_PAYMENT_LINK = '';
+const PACK_PRICE = '39 €';
+
 function ScrollTop() {
     const { pathname } = useLocation();
     React.useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -31,6 +35,34 @@ function Header() {
     </header>;
 }
 
+function BuyBox() {
+    const live = !!STRIPE_PAYMENT_LINK;
+    return <section className="mk-section mk-alt"><div className="mk-wrap mk-narrow">
+        <div className="mk-buy">
+            <p className="mk-eyebrow">Pack Mikyra Night</p>
+            <p className="mk-buy-price">{PACK_PRICE}<span> IVA incluido</span></p>
+            <p className="mk-muted">Gafas de noche, antifaz 3D y tapones de espuma. Envío a España incluido. Pago seguro con tarjeta (Stripe).</p>
+            {live
+                ? <a className="mk-btn mk-btn-primary" href={STRIPE_PAYMENT_LINK} target="_blank" rel="noopener">Comprar el pack — {PACK_PRICE}</a>
+                : <button type="button" className="mk-btn mk-btn-primary" disabled>Comprar el pack — {PACK_PRICE} (apertura en breve)</button>}
+            <p className="mk-muted mk-buy-note">14 días para desistir · 3 años de garantía legal · Sin promesas médicas</p>
+        </div>
+    </div></section>;
+}
+
+function Gracias() {
+    return <>
+        <PageHead eyebrow="Pedido recibido" title="Gracias por tu compra" lead="Tu pack Mikyra Night está en marcha." />
+        <section className="mk-section"><div className="mk-wrap mk-narrow">
+            <ul className="mk-list">
+                <li>Recibirás el justante de pago de Stripe en tu email.</li>
+                <li>Preparamos el envío y te avisamos con el seguimiento.</li>
+                <li>¿Dudas con tu pedido? Escríbenos desde <Link to="/contacto">contacto</Link>.</li>
+            </ul>
+        </div></section>
+    </>;
+}
+
 function Footer() {
     return <footer className="mk-footer">
         <div className="mk-wrap mk-foot-grid">
@@ -42,7 +74,7 @@ function Footer() {
             <div><h4>Ayuda</h4><Link to="/envios">Envíos y devoluciones</Link><Link to="/desistimiento">Desistimiento</Link><Link to="/garantia">Garantía legal</Link><Link to="/contacto">Contacto</Link></div>
             <div><h4>Legal</h4><Link to="/aviso">Aviso legal</Link><Link to="/privacidad">Privacidad y cookies</Link><Link to="/terminos">Condiciones de compra</Link></div>
         </div>
-        <div className="mk-wrap mk-foot-base">© 2026 Mikyra Life. Vista previa: la compra aún no está activa.</div>
+        <div className="mk-wrap mk-foot-base">© 2026 Mikyra Life.{STRIPE_PAYMENT_LINK ? '' : ' Vista previa: la compra aún no está activa.'}</div>
     </footer>;
 }
 
@@ -154,6 +186,7 @@ function Pack() {
             </div>
             <p className="mk-muted">Contenido definitivo, materiales y medidas se publicarán en la ficha cuando abra la tienda.</p>
         </div></section>
+        <BuyBox />
         <section className="mk-section"><div className="mk-wrap">
             <h2>Para quién es</h2>
             <div className="mk-benefits">{[
@@ -332,6 +365,7 @@ export function App() {
                 <Route path="/lampara" element={<Lampara />} />
                 <Route path="/nosotros" element={<Nosotros />} />
                 <Route path="/contacto" element={<Contacto />} />
+                <Route path="/gracias" element={<Gracias />} />
                 <Route path="/guia" element={<Guia />} />
                 <Route path="/guia/horario" element={<Articulo slug="horario" />} />
                 <Route path="/guia/dormitorio" element={<Articulo slug="dormitorio" />} />
