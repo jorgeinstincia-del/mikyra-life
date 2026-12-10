@@ -8,12 +8,12 @@ import band from './photos/band.jpg';
 import pack from './photos/pack.jpg';
 
 const photos: Record<string, { src: string; alt: string }> = {
-    gafas: { src: gafas, alt: 'Persona con gafas usando el portátil por la noche' },
-    antifaz: { src: antifaz, alt: 'Mujer durmiendo con antifaz puesto' },
-    tapones: { src: tapones, alt: 'Persona durmiendo tranquila en la cama' },
-    lampara: { src: lampara, alt: 'Lámpara cálida encendida en una mesilla de noche' },
-    hero: { src: hero, alt: 'Mujer durmiendo plácidamente con antifaz' },
-    band: { src: band, alt: 'Persona descansando en la cama' },
+    gafas: { src: gafas, alt: 'Gafas de noche ámbar con montura negra sobre pizarra' },
+    antifaz: { src: antifaz, alt: 'Antifaz 3D negro sobre tela de seda oscura' },
+    tapones: { src: tapones, alt: 'Tapones de espuma con su estuche negro' },
+    lampara: { src: lampara, alt: 'Lámpara de luz roja encendida en una mesilla de noche' },
+    hero: { src: hero, alt: 'Dormitorio de noche iluminado por una lámpara de luz roja' },
+    band: { src: band, alt: 'Persona durmiendo en un dormitorio a oscuras con luz roja tenue' },
     pack: { src: pack, alt: 'Caja del pack Mikyra Night con gafas, antifaz y tapones' },
 };
 

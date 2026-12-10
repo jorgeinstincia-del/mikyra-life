@@ -32,6 +32,27 @@ function ScrollTop() {
     return null;
 }
 
+// Parallax sutil en la foto del hero (se mueve más lento que el scroll)
+function Parallax() {
+    const { pathname } = useLocation();
+    React.useEffect(() => {
+        const el = document.querySelector('.mk-hero-art') as HTMLElement | null;
+        if (!el) return;
+        let raf = 0;
+        const onScroll = () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                const y = Math.min(window.scrollY, 800);
+                el.style.transform = `translateY(${y * 0.12}px)`;
+            });
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+    }, [pathname]);
+    return null;
+}
+
 function Header() {
     const [open, setOpen] = React.useState(false);
     return <header className="mk-header">
@@ -98,15 +119,15 @@ function Footer() {
 function Home() {
     return <>
         <section className="mk-hero">
-            <div className="mk-wrap mk-hero-in" data-reveal>
-                <div>
+            <div className="mk-wrap mk-hero-in">
+                <div data-reveal>
                     <p className="mk-eyebrow">Rutina de descanso</p>
                     <h1>La noche empieza <em>antes de acostarte</em>.</h1>
                     <p className="mk-lead">Tres básicos que marcan el ritmo de tu noche: gafas para la tarde, antifaz y tapones para dormir. En un solo pack.</p>
                     <div className="mk-actions"><Cta to="/pack">Quiero el pack</Cta><Cta to="/rutina" kind="ghost">Ver la rutina</Cta></div>
                     <ul className="mk-ticks"><li>14 días para devolver</li><li>3 años de garantía legal</li><li>Sin promesas médicas</li></ul>
                 </div>
-                <div className="mk-hero-art"><Art id="hero" /><div className="mk-hero-badge"><strong>Pack Mikyra Night</strong>3 básicos para tu noche · 39 €</div></div>
+                <div className="mk-hero-art" data-reveal style={{ ['--d' as any]: '0.18s' }}><Art id="hero" /><div className="mk-hero-badge"><strong>Pack Mikyra Night</strong>3 básicos para tu noche · 39 €</div></div>
             </div>
         </section>
         <Trust />
@@ -115,7 +136,7 @@ function Home() {
                 <p className="mk-eyebrow">El pack</p>
                 <h2>Todo lo que tu noche necesita, y nada más</h2>
                 <div className="mk-cards">
-                    {products.map((p) => <article key={p.id} className="mk-card">
+                    {products.map((p, i) => <article key={p.id} className="mk-card" data-reveal style={{ ['--d' as any]: `${i * 0.14}s` }}>
                         <Art id={p.id} /><span className="mk-tag">{p.tag}</span><h3>{p.name}</h3><p>{p.short}</p>
                     </article>)}
                 </div>
@@ -126,7 +147,7 @@ function Home() {
             <div className="mk-wrap" data-reveal>
                 <p className="mk-eyebrow">Cómo funciona</p>
                 <h2>Tres momentos, una buena noche</h2>
-                <div className="mk-steps">{steps.map((s) => <div key={s.n} className="mk-step"><span>{s.n}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}</div>
+                <div className="mk-steps">{steps.map((s, i) => <div key={s.n} className="mk-step" data-reveal style={{ ['--d' as any]: `${i * 0.14}s` }}><span>{s.n}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}</div>
                 <div className="mk-center"><Cta to="/rutina" kind="ghost">Ver la rutina completa</Cta></div>
             </div>
         </section>
@@ -198,8 +219,8 @@ function Pack() {
         <section className="mk-section mk-alt"><div className="mk-wrap" data-reveal>
             <h2>Qué incluye el pack</h2>
             <div className="mk-incl">
-                {products.map((p, i) => <div key={p.id}><span>{String(i + 1).padStart(2, '0')}</span><strong>{p.name}</strong><em>{p.tag}</em></div>)}
-                <div><span>04</span><strong>Caja Mikyra Life</strong><em>Para regalar o regalarte</em></div>
+                {products.map((p, i) => <div key={p.id} data-reveal style={{ ['--d' as any]: `${i * 0.1}s` }}><span>{String(i + 1).padStart(2, '0')}</span><strong>{p.name}</strong><em>{p.tag}</em></div>)}
+                <div data-reveal style={{ ['--d' as any]: '0.3s' }}><span>04</span><strong>Caja Mikyra Life</strong><em>Para regalar o regalarte</em></div>
             </div>
             <p className="mk-muted">Contenido definitivo, materiales y medidas se publicarán en la ficha cuando abra la tienda.</p>
         </div></section>
@@ -374,6 +395,7 @@ export function App() {
     return <div className="mk-site">
         <ScrollTop />
         <Reveal />
+        <Parallax />
         <Header />
         <main>
             <Routes>
