@@ -399,3 +399,27 @@ body { background: #0b0a0c; }
 }
 @media (max-width: 560px) { .mk-masonry { columns: 1; } .mk-reviews { grid-template-columns: 1fr; } .mk-stats { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .mk-fadein { opacity: 1; animation: none; } .mk-hero2-bg, .mk-hero2-word, .mk-float, .mk-hero2-copy { transform: none !important; } }
+
+/* ---- responsive: pie, desbordes y anchos pequeños ---- */
+html, body { overflow-x: clip; max-width: 100%; }
+.mk-site { overflow-x: clip; }
+.mk-site img { max-width: 100%; }
+.mk-site h1, .mk-site h2, .mk-site h3, .mk-site p, .mk-site a, .mk-site li, .mk-site summary { overflow-wrap: anywhere; }
+@media (max-width: 900px) { .mk-foot-grid { grid-template-columns: 1fr 1fr; } .mk-foot-grid > div:first-child { grid-column: 1 / -1; } }
+@media (max-width: 560px) {
+  .mk-foot-grid { grid-template-columns: 1fr; gap: 24px; }
+  .mk-wrap { padding: 0 18px; }
+  .mk-header-in { height: 64px; } .mk-logo img { height: 34px; }
+  .mk-nav { inset: 64px 0 auto 0; }
+  .mk-hero2-title { font-size: clamp(52px, 17vw, 88px) !important; }
+  .mk-hero2-stack { height: 360px; }
+  .mk-conf { gap: 28px; } .mk-conf-buy { flex-wrap: wrap; gap: 14px; }
+  .mk-conf-price { font-size: 38px; }
+  .mk-final { padding: 96px 0; } .mk-final h2 { font-size: clamp(38px, 12vw, 64px); }
+  .mk-stat b { font-size: clamp(40px, 13vw, 60px); }
+  .mk-tabs { gap: 8px; } .mk-tabs button { padding: 8px 14px; }
+  .mk-buy { padding: 36px 18px; }
+  .mk-line { grid-template-columns: 64px 1fr auto; } .mk-line img { width: 64px; height: 64px; }
+  .mk-contact { gap: 28px; }
+}
+@media (max-width: 360px) { .mk-hero2-stack .f4 { display: none; } .mk-actions .mk-btn { width: 100%; } }
